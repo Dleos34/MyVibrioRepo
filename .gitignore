@@ -1,0 +1,5 @@
+.DS_Store
+# large raw sequence data (track small example files only)
+data/raw/*.fasta
+data/raw/*.fa
+!data/raw/.gitkeep
