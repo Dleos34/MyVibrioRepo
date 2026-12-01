@@ -1,0 +1,2 @@
+Nucleotide diversity (pi) of the vvhA core = 0.01793
+Based on 94 sequences and 4371 pairwise comparisons.
