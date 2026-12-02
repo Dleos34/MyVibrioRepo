@@ -1,2 +1,5 @@
-Nucleotide diversity (pi) of the vvhA core = 0.01793
-Based on 94 sequences and 4371 pairwise comparisons.
+Strains analyzed:          94
+Core region length:        383 bp
+Segregating sites:         48
+Distinct haplotypes:       47
+Nucleotide diversity (pi): 0.0179  (~1.79 differences per 100 bp between two random strains)

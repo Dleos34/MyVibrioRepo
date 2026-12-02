@@ -1,37 +1,39 @@
 #!/usr/bin/env python
-"""Stage 6 -- Nucleotide diversity (pi) of the vvhA core alignment.
+"""Stage 6 -- Summary statistics for vvhA diversity.
 
-Nucleotide diversity (pi) = the average fraction of sites that differ between
-two randomly chosen sequences, averaged over every pair. A standard summary of
-how genetically variable the gene is across strains.
+Nucleotide diversity (pi) = the average proportion of sites that differ
+between any two strains. Also reports segregating (variable) sites and the
+number of distinct sequences (haplotypes) in the core region.
 
 INPUT:  results/vvhA_core.fasta
-OUTPUT: prints pi and writes results/diversity.txt
+OUTPUT: results/diversity.txt
 Run from the repo root:  python scripts/06_diversity.py
 """
-from Bio import SeqIO
 from itertools import combinations
+from Bio import SeqIO
 
-records = list(SeqIO.parse("results/vvhA_core.fasta", "fasta"))
-seqs = [str(r.seq).upper() for r in records]
-n = len(seqs)
+seqs = [str(r.seq).upper() for r in SeqIO.parse("results/vvhA_core.fasta", "fasta")]
+n, L = len(seqs), len(seqs[0])
 
-total, pairs = 0.0, 0
+# pi: average pairwise p-distance, using sites where both strains have a base
+dists = []
 for a, b in combinations(seqs, 2):
-    diff = comparable = 0
-    for x, y in zip(a, b):
-        if x in "ACGT" and y in "ACGT":   # only compare where both have a base
-            comparable += 1
-            if x != y:
-                diff += 1
-    if comparable:
-        total += diff / comparable
-        pairs += 1
+    shared = [(x, y) for x, y in zip(a, b) if x in "ACGT" and y in "ACGT"]
+    if shared:
+        dists.append(sum(x != y for x, y in shared) / len(shared))
+pi = sum(dists) / len(dists)
 
-pi = total / pairs
-print(f"Sequences: {n}")
-print(f"Pairwise comparisons: {pairs}")
-print(f"Nucleotide diversity (pi): {pi:.5f}")
-with open("results/diversity.txt", "w") as f:
-    f.write(f"Nucleotide diversity (pi) of the vvhA core = {pi:.5f}\n")
-    f.write(f"Based on {n} sequences and {pairs} pairwise comparisons.\n")
+# segregating sites: columns with more than one base present
+seg = sum(1 for j in range(L) if len({s[j] for s in seqs if s[j] in "ACGT"}) > 1)
+
+# haplotypes: distinct sequences, ignoring gap characters
+haplotypes = len({s.replace("-", "") for s in seqs})
+
+report = (f"Strains analyzed:          {n}\n"
+          f"Core region length:        {L} bp\n"
+          f"Segregating sites:         {seg}\n"
+          f"Distinct haplotypes:       {haplotypes}\n"
+          f"Nucleotide diversity (pi): {pi:.4f}  "
+          f"(~{pi*100:.2f} differences per 100 bp between two random strains)\n")
+open("results/diversity.txt", "w").write(report)
+print(report, end="")
