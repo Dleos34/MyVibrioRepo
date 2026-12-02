@@ -81,6 +81,8 @@ columns covered by ≥90% of strains). All comparisons use this core.
 appears in at least two strains, **48 segregating sites** in total, and **47
 distinct haplotypes** among 94 strains. Nucleotide diversity is
 **π = 0.0179**, about 1.8 differences per 100 bp between two random strains.
+This matches the value reported for vvhA in 115 isolates by Sanjuán et al.
+(2011), π = 0.018, obtained with different data and methods.
 The tree resolves several distinct clusters, so vvhA variation does separate
 strains. Whether those clusters match known types such as clinical versus
 environmental cannot be tested with vvhA alone, because that classification is
@@ -90,10 +92,18 @@ based on *vcgC/vcgE*.
 **7 of 94 strains (7.4%) carry at least one mismatch:** 2 at L-vvh and 7 at
 R-vvh. Two shared SNPs fall inside R-vvh (C→T in 4 strains and T→A in 3
 strains). Every mismatch lies **9 or more bases from the primer's 3′ end**, outside
-the last ~5 bases where mismatches most strongly block extension, so these
-strains are more likely to amplify with reduced efficiency than to fail
-outright. The highest-risk strain is **KF255392.1 (VvMBC104)**, with 3 mismatches
-across both primers.
+the last ~5 bases where mismatches most strongly block extension. In qPCR
+experiments, a mismatch at the 3′-terminal base delayed detection by about 5.2
+cycles on average, while mismatches 3–5 bases in averaged under 1 cycle
+(Stadhouders et al. 2010). Internal mismatches are not always harmless, though:
+some shifted Ct by up to ~6 cycles, and one 10 bases from the 3′ end cost 6.8
+cycles (Zimmermann et al. 2021). These strains are therefore lower risk than a
+3′-end mismatch would be, but the prediction needs wet-lab testing. The
+highest-risk strain is **KF255392.1 (VvMBC104)**, with 3 mismatches across both
+primers.
+
+Flagged strains are spread across several clusters of the tree rather than one
+lineage, so primer risk cannot be predicted from strain grouping alone.
 
 ![vvhA neighbor-joining tree](results/tree.png)
 
@@ -107,14 +117,56 @@ across both primers.
   confirmation on the flagged strains.
 - The pipeline is gene-agnostic: changing the query and primer file applies it to
   *vcgC/vcgE* or *ompU*, which would test clinical/environmental grouping directly.
+  Even so, clinical isolates are spread across both vcg lineages (Kling et al. 2022).
+- NCBI adds records over time, so a rerun may fetch more sequences. Saving the
+  accession list would freeze the dataset.
+
+## Context
+
+*V. vulnificus* wound infections in the Eastern US rose about eightfold from 1988
+to 2018 as their range shifted north (Archer et al. 2023). vvhA remains the
+standard PCR target (Di Maro et al. 2024), new vvhA primers are still designed
+from few sequences (Hu et al. 2022), and assay guidelines recommend checking
+primers in silico against all known sequences (SantaLucia et al. 2020). This
+pipeline automates that check.
+
+## Presentation
+
+Slides from the Dec 4, 2026 class presentation: [`presentation/vvhA_pipeline_slides.pdf`](presentation/vvhA_pipeline_slides.pdf)
 
 ## References
 
-- Panicker G, Myers ML, Bej AK. 2004. Rapid detection of *Vibrio vulnificus* in
-  shellfish and Gulf of Mexico water by real-time PCR. *Appl Environ Microbiol*
-  70(1):498–507.
-- Katoh K, Standley DM. 2013. MAFFT multiple sequence alignment software
-  version 7. *Mol Biol Evol* 30(4):772–780.
+- Archer EJ, Baker-Austin C, Osborn TJ, et al. 2023. Climate warming and
+  increasing *Vibrio vulnificus* infections in North America. *Sci Rep* 13:3893.
 - Cock PJA et al. 2009. Biopython: freely available Python tools for
   computational molecular biology and bioinformatics. *Bioinformatics*
   25(11):1422–1423.
+- Di Maro O, Proroga YTR, Castellano S, et al. 2024. Detection of pathogenic
+  *Vibrio* spp. in foods: PCR-based screening strategy in bivalve mollusks.
+  *Ital J Food Saf* 13(1):11635.
+- Hu L, Fu Y, Zhang S, et al. 2022. Droplet digital PCR with propidium
+  monoazide for detection of live *V. vulnificus* in plasma. *Front Microbiol*
+  13:927285.
+- Katoh K, Standley DM. 2013. MAFFT multiple sequence alignment software
+  version 7. *Mol Biol Evol* 30(4):772–780.
+- Kling K, Trinh SA, Leyn SA, et al. 2022. Genetic divergence of *Vibrio
+  vulnificus* clinical isolates with mild to severe outcomes. *mBio*
+  13(5):e01500-22.
+- Nei M. 1987. *Molecular Evolutionary Genetics*. Columbia University Press.
+- Panicker G, Myers ML, Bej AK. 2004. Rapid detection of *Vibrio vulnificus* in
+  shellfish and Gulf of Mexico water by real-time PCR. *Appl Environ Microbiol*
+  70(1):498–507.
+- Saitou N, Nei M. 1987. The neighbor-joining method: a new method for
+  reconstructing phylogenetic trees. *Mol Biol Evol* 4(4):406–425.
+- Sanjuán E, González-Candelas F, Amaro C. 2011. Polyphyletic origin of *Vibrio
+  vulnificus* biotype 2 as revealed by sequence-based analysis. *Appl Environ
+  Microbiol* 77(2):688–695.
+- SantaLucia J Jr, Sozhamannan S, Gans JD, et al. 2020. Appendix Q:
+  Recommendations for developing molecular assays for microbial pathogen
+  detection using modern in silico approaches. *J AOAC Int* 103(4):882–899.
+- Stadhouders R, Pas SD, Anber J, et al. 2010. The effect of primer-template
+  mismatches on the detection and quantification of nucleic acids using the 5′
+  nuclease assay. *J Mol Diagn* 12(1):109–117.
+- Zimmermann F, Urban M, Krüger C, et al. 2021. In vitro evaluation of the
+  effect of mutations in primer binding sites on detection of SARS-CoV-2 by
+  RT-qPCR. *J Virol Methods* 299:114352.
