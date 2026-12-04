@@ -107,6 +107,30 @@ lineage, so primer risk cannot be predicted from strain grouping alone.
 
 ![vvhA neighbor-joining tree](results/tree.png)
 
+## Related tools
+
+This is not the only way to check primers against sequence data, and the
+existing tools answer adjacent but different questions.
+
+| Tool | Question it answers | Availability |
+|------|--------------------|--------------|
+| [Primer-BLAST](https://www.ncbi.nlm.nih.gov/tools/primer-blast/) (Ye et al. 2012) | **Specificity**: will these primers amplify something they should not? | Free, NCBI |
+| [thermoNucleotideBLAST](https://public.lanl.gov/jgans/tntblast/tntblast_doc.html) (Gans, LANL) | **Thermodynamic in silico PCR**: will this primer pair amplify this target at a given temperature? Uses SantaLucia nearest-neighbour parameters and supports mismatches and a 3′ clamp. | Free, BSD licence |
+| Visual OMP / DNA Software (SantaLucia lab) | Full thermodynamic assay design and optimisation | Commercial licence |
+
+What this pipeline does that those do not: it asks a **population-level
+inclusivity** question. Rather than predicting whether one reaction works on
+one template, it takes every deposited sequence of the target gene, finds which
+strains carry variation beneath each primer, records the distance of each
+mismatch from the 3′ end, and places those strains on a phylogeny. The outputs
+are a SNP table, a per-strain mismatch report and a tree, not an amplicon
+prediction.
+
+What those tools do better: they model **duplex thermodynamics**. This pipeline
+counts mismatches and measures their position. It does not compute ΔG or Tm, so
+a G·T wobble and a C·C mismatch at the same position are scored identically
+even though their destabilising effects differ substantially. See next steps.
+
 ## Limitations and next steps
 
 - NCBI records are partial vvhA sequences, mostly deposited before 2021, so the
@@ -120,6 +144,15 @@ lineage, so primer risk cannot be predicted from strain grouping alone.
   Even so, clinical isolates are spread across both vcg lineages (Kling et al. 2022).
 - NCBI adds records over time, so a rerun may fetch more sequences. Saving the
   accession list would freeze the dataset.
+- **Mismatches are counted, not weighted.** The current scoring treats every
+  mismatch at a given position as equivalent. In reality the destabilisation
+  depends on the mismatch type (G·T wobble versus C·C), on the flanking
+  sequence, and on local GC content. The natural next version replaces the
+  mismatch count with a thermodynamic score: calculate ΔG and Tm for each
+  primer-template duplex using nearest-neighbour parameters, so that the
+  severity of a mismatch, and not merely its distance from the 3′ end, drives
+  the risk call. thermoNucleotideBLAST already implements this machinery and
+  could be called from Stage 4.
 
 ## Context
 
@@ -127,8 +160,14 @@ lineage, so primer risk cannot be predicted from strain grouping alone.
 to 2018 as their range shifted north (Archer et al. 2023). vvhA remains the
 standard PCR target (Di Maro et al. 2024), new vvhA primers are still designed
 from few sequences (Hu et al. 2022), and assay guidelines recommend checking
-primers in silico against all known sequences (SantaLucia et al. 2020). This
-pipeline automates that check.
+primers in silico against all known sequences (SantaLucia et al. 2020).
+
+That check is recommended but rarely performed routinely. The tools that come
+closest are either commercial, or framed around predicting a single reaction
+against a single template rather than auditing an assay against the whole
+deposited population of its target. This pipeline provides that population-level
+audit, free and in one command, and re-queries NCBI on every run so the answer
+stays current as new sequences are deposited.
 
 ## Presentation
 
@@ -156,6 +195,8 @@ Slides from the Dec 4, 2026 class presentation: [`presentation/vvhA_pipeline_sli
 - Panicker G, Myers ML, Bej AK. 2004. Rapid detection of *Vibrio vulnificus* in
   shellfish and Gulf of Mexico water by real-time PCR. *Appl Environ Microbiol*
   70(1):498–507.
+- Gans JD. thermoNucleotideBLAST. Los Alamos National Laboratory.
+  https://public.lanl.gov/jgans/tntblast/tntblast_doc.html (BSD licence).
 - Saitou N, Nei M. 1987. The neighbor-joining method: a new method for
   reconstructing phylogenetic trees. *Mol Biol Evol* 4(4):406–425.
 - Sanjuán E, González-Candelas F, Amaro C. 2011. Polyphyletic origin of *Vibrio
@@ -164,6 +205,9 @@ Slides from the Dec 4, 2026 class presentation: [`presentation/vvhA_pipeline_sli
 - SantaLucia J Jr, Sozhamannan S, Gans JD, et al. 2020. Appendix Q:
   Recommendations for developing molecular assays for microbial pathogen
   detection using modern in silico approaches. *J AOAC Int* 103(4):882–899.
+- Ye J, Coulouris G, Zaretskaya I, et al. 2012. Primer-BLAST: a tool to design
+  target-specific primers for polymerase chain reaction. *BMC Bioinformatics*
+  13:134.
 - Stadhouders R, Pas SD, Anber J, et al. 2010. The effect of primer-template
   mismatches on the detection and quantification of nucleic acids using the 5′
   nuclease assay. *J Mol Diagn* 12(1):109–117.
